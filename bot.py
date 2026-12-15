@@ -1,15 +1,10 @@
 import os
 from flask import Flask, request
-import ccxt
 
 app = Flask(__name__)
-
 PAPER_MODE = True
 RISK_PERCENT = 1.0
 ACCOUNT_BALANCE = 1000
-
-API_KEY = os.getenv("BINANCE_KEY", "test")
-API_SECRET = os.getenv("BINANCE_SECRET", "test")
 
 def calc_qty(entry, sl):
     risk = ACCOUNT_BALANCE * (RISK_PERCENT / 100)
@@ -20,6 +15,26 @@ def calc_qty(entry, sl):
 
                         @app.route('/webhook', methods=['POST'])
                         def webhook():
+                            d = request.json
+                                print(d)
+                                    symbol = d.get('symbol', 'BTCUSDT')
+                                        model = d.get('model', 'NORMAL')
+                                            entry = float(d.get('price', 0))
+                                                sl = float(d.get('sl', 0))
+                                                    tp = float(d.get('tp', 0))
+                                                        if entry == 0 or sl == 0:
+                                                                return "NO SL", 400
+                                                                    qty = calc_qty(entry, sl)
+                                                                        print(model, symbol, entry, sl, tp, qty)
+                                                                            return "OK", 200
+
+                                                                            @app.route('/', methods=['GET'])
+                                                                            def home():
+                                                                                return "PLUTO BOT RUNNING"
+
+                                                                                if __name__ == '__main__':
+                                                                                    port = int(os.environ.get("PORT", 5000))
+                                                                                        app.run(host='0.0.0.0', port=port)
                             d = request.json
                                 print(f"SIGNAL: {d}")
                                     symbol = d.get('symbol', 'BTCUSDT')
